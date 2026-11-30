@@ -1,0 +1,19 @@
+# /etc/systemd/system/trello-backend.service 로 복사해서 사용한다. (Amazon Linux 2023 기준)
+# 저장소를 /home/ec2-user/trello-clone 에 클론했다고 가정한다. 경로가 다르면 아래 세 곳을 고친다.
+
+[Unit]
+Description=Trello clone FastAPI backend (uvicorn)
+After=network.target mysqld.service
+Wants=mysqld.service
+
+[Service]
+User=ec2-user
+Group=ec2-user
+WorkingDirectory=/home/ec2-user/trello-clone/backend
+ExecStart=/home/ec2-user/trello-clone/backend/.venv/bin/uvicorn app.main:app \
+    --host 127.0.0.1 --port 8000 --proxy-headers --forwarded-allow-ips 127.0.0.1 --workers 2
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
